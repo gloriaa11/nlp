@@ -1,0 +1,42 @@
+[
+  {
+    "id": "56e087e6231d4119001ac279",
+    "target": {
+      "decision": "answer",
+      "is_impossible": false,
+      "answer": "1957年6月11日",
+      "answer_start": 219,
+      "evidence": "MX-1593计划发展成为Atlas-A，1957年6月11日首次发射，成为美国第一个成功的洲际弹道导弹。"
+    }
+  },
+  {
+    "id": "5a42d81e4a4859001aac7361",
+    "target": {
+      "decision": "refuse",
+      "is_impossible": true,
+      "answer": "",
+      "answer_start": -1,
+      "evidence": ""
+    }
+  },
+  {
+    "id": "5a48768584b8a4001a7e7897",
+    "target": {
+      "decision": "refuse",
+      "is_impossible": true,
+      "answer": "",
+      "answer_start": -1,
+      "evidence": ""
+    }
+  },
+  {
+    "id": "5727e0d93acd2414000deec2",
+    "target": {
+      "decision": "answer",
+      "is_impossible": false,
+      "answer": "“使命危机”、“奴隶制危机”、“里程碑危机”和“现代主义危机”",
+      "answer_start": 197,
+      "evidence": "一些影响浸礼会的争论包括“使命危机”、“奴隶制危机”、“里程碑危机”和“现代主义危机”。"
+    }
+  }
+]

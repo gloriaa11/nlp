@@ -1,0 +1,10 @@
+# Install a CUDA-compatible PyTorch build first if your machine needs a specific wheel.
+# torch>=2.6 is required for Trainer optimizer-state resume; this package ships safetensors adapters only.
+torch>=2.5,<3
+transformers==5.17.0
+peft==0.21.3
+huggingface-hub==1.33.0
+accelerate==1.12.0
+matplotlib==3.10.7
+safetensors==0.8.0
+numpy==1.26.4

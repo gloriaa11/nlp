@@ -1,0 +1,58 @@
+{
+  "date_utc": "2026-12-08",
+  "python": "3.10.19",
+  "versions": {
+    "torch": "2.5.1+cu121",
+    "transformers": "5.17.0",
+    "peft": "0.21.3",
+    "huggingface-hub": "1.33.0",
+    "accelerate": "1.12.0"
+  },
+  "gpu": "Quadro RTX 8000",
+  "base_source": "Existing local base files at revisions recorded in model_sources.json; no fresh remote download",
+  "checks": {
+    "original_core_code_byte_identical": true,
+    "adapters_match_original_best_checkpoints": true,
+    "data_counts_offsets_and_split_isolation": true,
+    "answer_matching_regression_tests_passed": 4,
+    "prepare_only_all_train_and_validation_rows_both_models": true,
+    "dpo_train_export_rows_per_model": 4000,
+    "all_exported_prompts_match_base_and_saved_tokenizer_chat_templates": true,
+    "exported_chosen_matches_sft_target": true,
+    "archived_test_metrics_recomputed_from_saved_predictions": true,
+    "lfs_attributes_for_both_adapters": true
+  },
+  "gpu_smoke": [
+    {
+      "model": "Qwen2.5-3B-Instruct",
+      "load": "passed",
+      "generation": "{\"decision\": \"answer\", \"is_impossible\": false, \"answer\": \"北京\", \"answer_start\": 13, \"evidence\": \"小明于2024年5月1日抵达北京。\"}",
+      "generation_format_valid": true,
+      "trainable_parameters": 29933568,
+      "completion_loss": 0.055809278041124344,
+      "finite_nonzero_lora_gradients": true,
+      "optimizer_steps": 0,
+      "peak_gpu_mib": 7878.00390625
+    },
+    {
+      "model": "Qwen3.5-4B",
+      "load": "passed",
+      "generation": "{\"decision\": \"answer\", \"is_impossible\": false, \"answer\": \"北京\", \"answer_start\": 13, \"evidence\": \"小明于2024年5月1日抵达北京。\"}",
+      "generation_format_valid": true,
+      "trainable_parameters": 32464896,
+      "completion_loss": 0.02345961332321167,
+      "finite_nonzero_lora_gradients": true,
+      "optimizer_steps": 0,
+      "peak_gpu_mib": 11622.33447265625
+    }
+  ],
+  "not_performed": [
+    "clean_environment_dependency_install",
+    "fresh_remote_base_download",
+    "git_lfs_push_or_clone",
+    "full_sft_retraining",
+    "full_test_set_generation",
+    "dpo_training",
+    "merged_model_export"
+  ]
+}

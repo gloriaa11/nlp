@@ -1,0 +1,24 @@
+# Downloadable bases, newly generated runs, and merged multi-GB models.
+/models/
+/outputs/
+/merged_models/
+/dpo_data/
+checkpoint-*/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.matplotlib/
+.ipynb_checkpoints/
+*.log
+*.tmp
+*.bin
+*.pt
+*.pth
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

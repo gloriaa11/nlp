@@ -1,0 +1,5 @@
+{
+  "path": "outputs/Qwen3.5-4B_neutral_sft/checkpoint-1500",
+  "validation_joint_accuracy": 0.462,
+  "note": "原训练路径仅用于溯源；本交接包只保留该最佳 checkpoint 导出的 adapter，不含 optimizer/scheduler。"
+}

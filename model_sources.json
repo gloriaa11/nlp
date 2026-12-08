@@ -1,0 +1,20 @@
+{
+  "Qwen2.5-3B-Instruct": {
+    "repo_id": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "local_dir": "models/Qwen2.5-3B-Instruct",
+    "adapter": "adapters/Qwen2.5-3B-Instruct_neutral_sft",
+    "source_run": "outputs/Qwen2.5-3B-Instruct_neutral_sft",
+    "best_checkpoint": "checkpoint-1000",
+    "adapter_sha256": "900724790d7c875093a12ee675df341fdb8e37e40ee23cf3d704b271a556157d"
+  },
+  "Qwen3.5-4B": {
+    "repo_id": "Qwen/Qwen3.5-4B",
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "local_dir": "models/Qwen3.5-4B",
+    "adapter": "adapters/Qwen3.5-4B_neutral_sft",
+    "source_run": "outputs/Qwen3.5-4B_neutral_sft",
+    "best_checkpoint": "checkpoint-1500",
+    "adapter_sha256": "733895f7aa3247bf6c6c71aa1e5740a99534db309cde42a1941020d7d29bc605"
+  }
+}
