@@ -1,0 +1,18 @@
+{
+  "train": {
+    "n": 2000,
+    "n_unanswerable": 0,
+    "max_tokens": 739,
+    "max_completion_tokens": 273
+  },
+  "validation": {
+    "n": 200,
+    "n_unanswerable": 100,
+    "max_tokens": 545,
+    "max_completion_tokens": 168
+  },
+  "test": {
+    "n": 500,
+    "n_unanswerable": 240
+  }
+}

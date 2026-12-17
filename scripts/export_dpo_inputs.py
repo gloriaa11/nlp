@@ -19,8 +19,22 @@ def main():
     args = parser.parse_args()
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(str(args.adapter), local_files_only=True)
+    path = ROOT / f"dataset/{args.split}/{args.split}.json"
+    sources = json.loads((ROOT / "model_sources.json").read_text())
+    pct = None
+    for source in sources.values():
+        for group, info in source["refusal_sft_2000"].items():
+            if Path(info["adapter"]).name == args.adapter.name:
+                pct = int(group[:2])
+                data = ROOT / "dataset/sft_refusal_rate_experiment_dataset"
+                path = data / (f"train_refusal_{group}/train.json" if args.split == "train"
+                               else "validation/validation.json")
     with tempfile.TemporaryDirectory() as tmp:
-        rows = load_rows(ROOT / f"dataset/{args.split}/{args.split}.json", Path(tmp) / "gold.jsonl")
+        rows = load_rows(path, Path(tmp) / "gold.jsonl",
+                         require_both=args.split != "train" or pct != 0)
+    if pct is not None and args.split == "train":
+        if len(rows) != 2000 or sum(r["is_impossible"] for r in rows) != 20 * pct:
+            raise ValueError(f"Incorrect training split for {args.adapter}")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     # Exclusive creation avoids overwriting already curated preference pairs.
     with args.output.open("x", encoding="utf-8") as dest:

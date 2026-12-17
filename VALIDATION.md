@@ -1,5 +1,15 @@
 # 交接检查记录
 
+## 2026-12-17 拒答比例实验
+
+- 对两个模型的 8 份 LoRA，逐一比较交接权重、训练导出权重和验证集最佳检查点的 SHA-256，三者一致。每份均使用对应本地基础模型和交接 tokenizer 在 GPU 上成功加载，单条样本的前向计算得到有限 loss。
+- 已检查四组各 2000 道训练题的类别数、答案起点、题目唯一性，以及各组与验证集、测试集的 ID、问题和正文交集。20% 组按种子 42 复建，文件与训练时一致。
+- 用打包的 10 份预测重新解析原始输出，复算新版测试集各项指标，与 metrics.json 及 README 两表一致。运行 `python scripts/check_refusal_results.py` 即可复核，无需 GPU。
+- 对 Qwen2.5 的 0% 组和 Qwen3.5 的 20% 组运行数据预处理，统计与训练记录一致。两者均导出 2000 条 DPO 训练输入，另核对 Qwen3.5 的 30% 组导出 200 条验证输入。导出内容不含 rejected。
+- 原有 4 个评分回归测试通过。本次交接未重训模型。生成未微调对照时每个模型复用 477 条同输入预测并补跑 23 条变更输入。训练环境版本见各组 run_config.json。
+
+## 2026-12-08 早期两份 LoRA
+
 检查日期：2026-12-08（UTC）。结构化记录见 [reports/handoff_validation.json](reports/handoff_validation.json)。
 
 使用 Python 3.10.19、PyTorch 2.5.1+cu121、Transformers 5.17.0、PEFT 0.21.3、huggingface-hub 1.33.0、Accelerate 1.12.0，以及 Quadro RTX 8000。检查使用已有环境和本地基础模型，没有重新下载或重新安装依赖。

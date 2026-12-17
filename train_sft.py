@@ -52,7 +52,7 @@ def save_json(path, value):
     temporary.replace(path)
 
 
-def load_rows(path, dest):
+def load_rows(path, dest, *, require_both=True):
     """沿用原来的 SQuAD 转换器，额外严格验证字符位置。"""
     if Path(path).suffix == ".json":
         convert(path, dest)
@@ -70,7 +70,9 @@ def load_rows(path, dest):
             if (type(start) is not int or start < 0 or not isinstance(text, str)
                     or not text or row["context"][start:start + len(text)] != text):
                 raise ValueError(f"{row['id']}: answer_start 与原文不符: {answer}")
-    if {r["is_impossible"] for r in rows} != {True, False}:
+    if not rows:
+        raise ValueError(f"{path}: 数据集为空")
+    if require_both and {r["is_impossible"] for r in rows} != {True, False}:
         raise ValueError(f"{path}: 需要同时包含可回答和不可回答样本")
     return rows
 
@@ -383,6 +385,8 @@ def main():
     ap.add_argument("--logging-steps", type=int, default=10)
     ap.add_argument("--max-steps", type=int, default=-1, help="仅用于短跑调试")
     ap.add_argument("--max-train-samples", type=int, default=0)
+    ap.add_argument("--refusal-pct", type=int, choices=(0, 10, 20, 30),
+                    help="核对固定 2000 条的 SFT 对照组拒答比例，0 允许纯可回答训练集")
     ap.add_argument("--eval-limit", type=int, default=0, help="0=全部验证集；非0时固定抽取两类样本")
     ap.add_argument("--resume-from-checkpoint", help="恢复完整训练状态（需要 torch>=2.6）")
     ap.add_argument("--adapter", help="--eval-only 时加载已有 LoRA adapter")
@@ -407,8 +411,15 @@ def main():
         return
     if (output / "adapter").exists() and not (args.resume_from_checkpoint or args.prepare_only or args.eval_only):
         ap.error("输出目录已存在 adapter，请换 --output-dir 或使用 --resume-from-checkpoint")
-    rows = {split: load_rows(getattr(args, f"{split}_file"), output / f"{split}_gold.jsonl")
+    if args.refusal_pct is not None and args.max_train_samples:
+        ap.error("--refusal-pct 使用完整对照组，不能同时指定 --max-train-samples")
+    rows = {split: load_rows(getattr(args, f"{split}_file"), output / f"{split}_gold.jsonl",
+                            require_both=split != "train" or args.refusal_pct != 0)
             for split in ("train", "validation", "test")}
+    if args.refusal_pct is not None:
+        counts = len(rows["train"]), sum(r["is_impossible"] for r in rows["train"])
+        if counts != (2000, 20 * args.refusal_pct):
+            ap.error(f"训练集总数和拒答数 {counts} 不符合 2000 条、{args.refusal_pct}% 拒答的要求")
     for first, second in (("train", "validation"), ("train", "test"), ("validation", "test")):
         for key in ("id", "context"):
             if {r[key] for r in rows[first]} & {r[key] for r in rows[second]}:
@@ -432,8 +443,8 @@ def main():
         stats[split]["max_tokens"] = max(len(v["input_ids"]) for v in values)
         stats[split]["max_completion_tokens"] = max(sum(x != -100 for x in v["labels"]) for v in values)
     save_json(output / "data_stats.json", stats)
-    save_json(output / "target_examples.json", [dict(id=r["id"], target=target(r))
-              for r in balanced_subset(rows["train"], 4, args.seed)])
+    examples = rows["train"][:4] if args.refusal_pct == 0 else balanced_subset(rows["train"], 4, args.seed)
+    save_json(output / "target_examples.json", [dict(id=r["id"], target=target(r)) for r in examples])
     print(json.dumps(stats, ensure_ascii=False, indent=2), flush=True)
     if args.prepare_only:
         return

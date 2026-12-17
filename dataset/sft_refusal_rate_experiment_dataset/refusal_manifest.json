@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/gloriaa11/nlp",
+  "revision": "c8b5c2d9991e2ebe6b0ab52d660754b9be3be714",
+  "seed": 42,
+  "derived": "20% = all common IDs + 200 sampled per sorted unique pool (10%, then 30%)",
+  "files": {
+    "validation/validation.json": {
+      "total": 200,
+      "refused": 100,
+      "sha256": "f29e5b4f8abc5dbcb1a702a15f71c4da9f85f5c8e96db2da64529d6382b159dd"
+    },
+    "test/test.json": {
+      "total": 500,
+      "refused": 240,
+      "sha256": "b347bf6fb6966fdfcc48989242a4d29e352ba581791d22faaaee76ce609239db"
+    },
+    "train_refusal_00pct/train.json": {
+      "total": 2000,
+      "refused": 0,
+      "sha256": "c8b0add2a2cbf296b8aa751875fc1c37fb40b671b59c4d79f9798b7ea8804c67"
+    },
+    "train_refusal_10pct/train.json": {
+      "total": 2000,
+      "refused": 200,
+      "sha256": "7a5e36443f878ddcbe3c7067880aac0fb0cad4001bb49ed74365273ed8e7089a"
+    },
+    "train_refusal_20pct/train.json": {
+      "total": 2000,
+      "refused": 400,
+      "sha256": "41717d98e606c12f19adbb9d25a244cc26bdbc2ba1cb3d3ea30e4d97b7728e36"
+    },
+    "train_refusal_30pct/train.json": {
+      "total": 2000,
+      "refused": 600,
+      "sha256": "ce2e5b7ccae011761df0132a4e8b520916698fc69688baa5885e54771f39deba"
+    }
+  }
+}

@@ -30,7 +30,7 @@ def main():
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1
-    print(f"OK: {len(records)} shipped files match SHA256SUMS (including both adapters).")
+    print(f"OK: {len(records)} shipped files match SHA256SUMS (including all packaged adapters).")
     return 0
 
 

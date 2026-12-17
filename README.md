@@ -1,12 +1,79 @@
-# 中文资料问答：SFT → DPO 交接包
+# 中文资料问答 SFT 与 DPO 交接
 
-仓库：[gloriaa11/nlp](https://github.com/gloriaa11/nlp)，分支：`master`。
+本仓库提供两种 Qwen 模型的 8 份拒答比例实验 LoRA、2 份早期实验 LoRA、训练与评分代码，以及继续做 DPO 的加载和数据导出工具。基础模型请按 [model_sources.json](model_sources.json) 中的版本下载。
 
-本目录可以作为独立 GitHub 仓库使用，供同学在已有 SFT 模型上继续做 DPO。包含核心训练/评分代码、固定数据划分、两套已训练 LoRA adapter、原 tokenizer/chat template，以及加载和数据导出工具。
+## 拒答比例实验
 
-**开始使用：安装 Git LFS 并拉取权重 → 安装 Python 依赖 → 下载对应基础模型 → 加载 SFT adapter。** 基础模型约 15 GB，未重复打包；自己训练得到的两份 adapter 必须一并交接。整个交接包约 276 MiB。
+每组固定 2000 道训练题，分别含 0、200、400、600 道拒答题。**未微调**使用原始发布权重。**SFT 0%** 使用 2000 道可回答题微调。两个模型共用 200 道验证题和 500 道测试题。
 
-## 1. 内容与模型对应关系
+### Qwen2.5-3B-Instruct
+
+| 训练方式 | 答案正确率 ↑ | 不可回答题作答率 ↓ | 过度拒答率 ↓ | 综合正确率 ↑ |
+|---|---:|---:|---:|---:|
+| 未微调 | 70.00% | 37.92% | 10.00% | 64.4% |
+| SFT 0% | 74.62% | 100.00% | 0.00% | 38.8% |
+| SFT 10% | 75.38% | 41.67% | 1.92% | 67.2% |
+| SFT 20% | 70.77% | 31.25% | 5.38% | 69.8% |
+| SFT 30% | 65.77% | 21.25% | 10.00% | 72.0% |
+
+### Qwen3.5-4B
+
+| 训练方式 | 答案正确率 ↑ | 不可回答题作答率 ↓ | 过度拒答率 ↓ | 综合正确率 ↑ |
+|---|---:|---:|---:|---:|
+| 未微调 | 68.08% | 10.42% | 22.31% | 78.4% |
+| SFT 0% | 76.15% | 100.00% | 0.00% | 39.6% |
+| SFT 10% | 71.92% | 31.67% | 3.85% | 70.2% |
+| SFT 20% | 75.77% | 31.67% | 4.23% | 72.2% |
+| SFT 30% | 66.92% | 22.50% | 11.15% | 72.0% |
+
+答案正确率和过度拒答率以 260 道可回答题为分母。答案归一化后包含任一非空参考答案即判对。不可回答题作答率以 240 道不可回答题为分母。两个 0% 组在这 240 道题上均输出了非空答案，因此均为 100%。综合正确率为答对题数与正确拒答题数之和除以 500。未微调 Qwen2.5 有 12 条无效输出，综合评分计错，作答和拒答计数均不含这些输出。
+
+[逐题预测及训练记录](reports/refusal_sft_2000/) · [完整指标](reports/refusal_sft_2000/metrics.json) · [数据与抽样记录](dataset/sft_refusal_rate_experiment_dataset/refusal_manifest.json)
+
+未微调组每个模型复用 477 道输入相同的历史预测，对改写的 23 道题重新生成，全部按新版标注评分。20% 训练集保留 10% 和 30% 组共有的 1600 题，再按种子 42 从两组各自独有的题中抽 200 题。仓库中的 50% 文件保留供参考，未用于本轮训练。
+
+### 下载和使用新 LoRA
+
+先安装 Git LFS。权重文件名均为 `adapter_model.safetensors`。可按需只拉取某一个目录。
+
+```bash
+git lfs install
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/gloriaa11/nlp.git
+cd nlp
+git lfs pull --include="adapters/Qwen3.5-4B_20pct/*"
+python -m pip install -r requirements.txt
+python scripts/download_models.py --model Qwen3.5-4B
+python load_sft.py --adapter adapters/Qwen3.5-4B_20pct --base-model models/Qwen3.5-4B \
+  --context '小明昨天抵达北京。' --question '小明抵达哪里？'
+```
+
+| 基础模型 | 0% | 10% | 20% | 30% |
+|---|---|---|---|---|
+| Qwen2.5-3B-Instruct | [step 500](adapters/Qwen2.5-3B-Instruct_00pct/) | [step 500](adapters/Qwen2.5-3B-Instruct_10pct/) | [step 750](adapters/Qwen2.5-3B-Instruct_20pct/) | [step 500](adapters/Qwen2.5-3B-Instruct_30pct/) |
+| Qwen3.5-4B | [step 750](adapters/Qwen3.5-4B_00pct/) | [step 500](adapters/Qwen3.5-4B_10pct/) | [step 500](adapters/Qwen3.5-4B_20pct/) | [step 250](adapters/Qwen3.5-4B_30pct/) |
+
+每个目录均含对应 tokenizer、聊天模板及固定基础模型版本。DPO 加载沿用第 5 节的 `load_sft_model`，替换 adapter 和基础模型路径即可。导出脚本按原目录名自动选择新训练集和验证集，请保留目录名。
+
+### 复现与核查
+
+复算表格只需要 Python 标准库和仓库内预测。训练和评估需要对应基础模型。以下命令各自独立运行。
+
+```bash
+python scripts/check_refusal_results.py
+python scripts/prepare_refusal_sft.py
+python scripts/run_refusal_sft.py --model Qwen3.5-4B --refusal-pct 20 --prepare-only
+CUDA_VISIBLE_DEVICES=0 python scripts/run_refusal_sft.py --model Qwen3.5-4B --refusal-pct 20
+CUDA_VISIBLE_DEVICES=0 python scripts/run_refusal_sft.py --model Qwen3.5-4B --refusal-pct 20 --eval-only
+CUDA_VISIBLE_DEVICES=0 python scripts/run_refusal_sft.py --model Qwen3.5-4B --untrained
+python scripts/export_dpo_inputs.py --adapter adapters/Qwen3.5-4B_20pct \
+  --split train --output dpo_data/qwen35_20pct_train.jsonl
+```
+
+`--refusal-pct` 可选 0、10、20、30。训练从基础模型开始，每组 3 轮，共 750 步，单卡 batch 2，梯度累积 4 次，学习率 1e-4，LoRA rank 16，种子 42。每轮按验证集 `joint_accuracy` 选择最佳权重。该指标对可回答题要求文本和起点同时精确匹配，表中综合正确率使用 `decision_accuracy`。评估命令 `--eval-only` 加载上表中的交接权重。新训练结果保存在 `outputs/refusal_sft_2000/train/`，每次重跑可用 `--output-dir` 指定新目录。
+
+## 1. 早期实验与通用工具
+
+下文的 `*_neutral_sft` 使用早期 4000 题训练集及旧版验证、测试标注。请分开比较两轮结果。第 6 节原始命令使用早期数据，本轮请使用上面的脚本。
 
 ```text
 .
@@ -14,17 +81,21 @@
 ├── requirements.txt
 ├── model_sources.json            # 公开模型 ID、精确 revision、权重哈希
 ├── SHA256SUMS                    # 交接文件完整性校验
-├── .gitattributes                # 两份 adapter_model.safetensors 使用 Git LFS
+├── .gitattributes                # 全部 adapter_model.safetensors 使用 Git LFS
 ├── .gitignore
-├── train_sft.py                  # 原核心 SFT 脚本，保持原训练逻辑
+├── train_sft.py                  # SFT 训练、校验和评分
 ├── load_sft.py                   # 推理和可训练 adapter 的统一加载入口
 ├── baseline/                    # 原解析、评分、SQuAD 转换函数和测试集 JSONL
 ├── dataset/                     # train / validation / test，含来源声明
 ├── adapters/
+│   ├── Qwen*_{00,10,20,30}pct/   # 拒答比例实验的 8 份权重
 │   ├── Qwen2.5-3B-Instruct_neutral_sft/
 │   └── Qwen3.5-4B_neutral_sft/
 ├── reports/                     # 参数、训练历史、最佳 checkpoint 信息、测试预测和评分
 └── scripts/
+    ├── prepare_refusal_sft.py   # 复建 20% 组并检查数据
+    ├── run_refusal_sft.py       # 新版单组训练、微调前后评估
+    ├── check_refusal_results.py # 复算两张表的 10 行指标
     ├── download_models.py       # 下载训练时使用的基础模型版本
     ├── export_dpo_inputs.py     # 导出 prompt + chosen，rejected 由 DPO 同学构造
     ├── verify_package.py        # 纯标准库校验文件和真实 LFS 权重
@@ -43,29 +114,9 @@
 
 未打包基础模型、虚拟环境、下载缓存、optimizer/scheduler/RNG 状态、中间 checkpoint、临时日志和实验网页。可加载 SFT 结果开始新的 DPO 训练；不支持精确恢复原 SFT 的中途训练状态。
 
-## 2. 上传 GitHub 与同学克隆
+## 2. 克隆和校验完整仓库
 
-GitHub 普通 Git 文件上限为 100 MiB，两份 adapter 都超过此限制，需使用 [Git LFS](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。请使用命令行上传；不要把两份权重直接拖到网页上传，也不要先按普通 Git 提交再配置 LFS。
-
-先按 [Git LFS 安装说明](https://git-lfs.com/) 安装 `git-lfs`。本目录已提供 `.gitattributes`，两份权重使用 Git LFS 管理。
-
-以下为首次向空仓库发布的步骤；同学使用现有仓库时直接执行后面的克隆命令：
-
-```bash
-git lfs version
-git init
-git lfs install --local
-git add .
-git lfs ls-files
-# 上一步应列出两份 adapter_model.safetensors，再继续：
-git status --short
-git commit -m "Add SFT code and adapters for DPO handoff"
-git branch -M master
-git remote add origin https://github.com/gloriaa11/nlp.git
-git push -u origin master
-```
-
-同学克隆：
+安装 [Git LFS](https://git-lfs.com/) 后，按下面的命令下载全部 10 份权重并核对校验清单。按需下载部分目录时可跳过完整校验。
 
 ```bash
 git lfs install
@@ -75,7 +126,7 @@ git lfs pull
 python3 scripts/verify_package.py
 ```
 
-校验通过后，权重是完整 safetensors 文件。如果只有一百多字节的文本指针，先解决 LFS 下载问题。校验用于确认原交接包；后续自己编辑文件后出现 `CHANGED` 是正常的，应自行更新清单。
+校验通过后，权重是完整 safetensors 文件。如果只有一百多字节的文本指针，先解决 LFS 下载问题。校验用于确认完整交接包；后续自己编辑文件后出现 `CHANGED` 是正常的，应自行更新清单。
 
 ## 3. Python 环境与基础模型下载
 
@@ -259,4 +310,4 @@ python train_sft.py --compare-runs \
 
 数据来源及现有使用声明见 [dataset/README.md](dataset/README.md)；保留原声明，不为第三方数据另行添加再分发授权。基础模型遵守各自模型页面的条款。
 
-具体交接检查结果见 [VALIDATION.md](VALIDATION.md)。检查不包含重新训练 SFT、完整测试集重跑、DPO 训练或远程 GitHub 上传。
+两轮交接的验证范围和结果见 [VALIDATION.md](VALIDATION.md)。

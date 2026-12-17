@@ -1,0 +1,5 @@
+{
+  "step": 250,
+  "validation_joint_accuracy": 0.495,
+  "adapter": "adapters/Qwen3.5-4B_30pct"
+}
