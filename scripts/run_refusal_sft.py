@@ -13,7 +13,7 @@ def main():
     sources = json.loads((ROOT / "model_sources.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, choices=sources)
-    parser.add_argument("--refusal-pct", type=int, choices=[0, 10, 20, 30])
+    parser.add_argument("--refusal-pct", type=int, choices=[0, 10, 20, 30, 50])
     parser.add_argument("--base-model", type=Path, help="Local base model directory")
     parser.add_argument("--output-dir", type=Path)
     mode = parser.add_mutually_exclusive_group()

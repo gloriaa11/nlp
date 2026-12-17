@@ -33,6 +33,11 @@
       "total": 2000,
       "refused": 600,
       "sha256": "ce2e5b7ccae011761df0132a4e8b520916698fc69688baa5885e54771f39deba"
+    },
+    "train_refusal_50pct/train.json": {
+      "total": 2000,
+      "refused": 1000,
+      "sha256": "9f53b7a79674c7faaf0eb43bfb4c299fce227af944be36a50890e732e345a0ce"
     }
   }
 }

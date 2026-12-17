@@ -31,6 +31,12 @@
         "adapter_sha256": "1471725a06cd7cbc050a62574ec8d87ff55936c1a3b2563eadd383a7c2da188f",
         "best_checkpoint": "checkpoint-500",
         "report": "reports/refusal_sft_2000/Qwen2.5-3B-Instruct_30pct"
+      },
+      "50pct": {
+        "adapter": "adapters/Qwen2.5-3B-Instruct_50pct",
+        "adapter_sha256": "683b00e92285f497cc139f8c7b13801cf7ce4a756d01d7cb99698534a171ebeb",
+        "best_checkpoint": "checkpoint-500",
+        "report": "reports/refusal_sft_2000/Qwen2.5-3B-Instruct_50pct"
       }
     }
   },
@@ -66,6 +72,12 @@
         "adapter_sha256": "1767ca7bcdb2b9e529f0c5c5b61a95294148327d8d3b8b2d2a6ae660b832f2dd",
         "best_checkpoint": "checkpoint-250",
         "report": "reports/refusal_sft_2000/Qwen3.5-4B_30pct"
+      },
+      "50pct": {
+        "adapter": "adapters/Qwen3.5-4B_50pct",
+        "adapter_sha256": "665993b72142c4abd634bc9ad7ad3aa21638649a3b92a8e5827451812a3d696b",
+        "best_checkpoint": "checkpoint-750",
+        "report": "reports/refusal_sft_2000/Qwen3.5-4B_50pct"
       }
     }
   }

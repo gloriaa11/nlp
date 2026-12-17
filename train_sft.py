@@ -385,7 +385,7 @@ def main():
     ap.add_argument("--logging-steps", type=int, default=10)
     ap.add_argument("--max-steps", type=int, default=-1, help="仅用于短跑调试")
     ap.add_argument("--max-train-samples", type=int, default=0)
-    ap.add_argument("--refusal-pct", type=int, choices=(0, 10, 20, 30),
+    ap.add_argument("--refusal-pct", type=int, choices=(0, 10, 20, 30, 50),
                     help="核对固定 2000 条的 SFT 对照组拒答比例，0 允许纯可回答训练集")
     ap.add_argument("--eval-limit", type=int, default=0, help="0=全部验证集；非0时固定抽取两类样本")
     ap.add_argument("--resume-from-checkpoint", help="恢复完整训练状态（需要 torch>=2.6）")

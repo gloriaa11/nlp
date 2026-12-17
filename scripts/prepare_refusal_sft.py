@@ -64,7 +64,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         seen = {k: set() for k in ("id", "context", "question")}
         for name, refused, total in [("validation", 100, 200), ("test", 240, 500),
-                                     (0, 0, 2000), (10, 200, 2000), (20, 400, 2000), (30, 600, 2000)]:
+                                     (0, 0, 2000), (10, 200, 2000), (20, 400, 2000), (30, 600, 2000), (50, 1000, 2000)]:
             train = isinstance(name, int)
             path = train_file(name) if train else DATA / name / f"{name}.json"
             rows = load_rows(path, Path(tmp) / "rows.jsonl", require_both=name != 0)

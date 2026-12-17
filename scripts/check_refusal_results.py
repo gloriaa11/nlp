@@ -1,4 +1,4 @@
-"""Recompute the ten README rows from the packaged raw predictions on CPU."""
+"""Recompute the twelve README rows from the packaged raw predictions on CPU."""
 import json
 from pathlib import Path
 import tempfile
@@ -14,9 +14,9 @@ def main():
         gold = load_rows(DATA / "test/test.json", Path(tmp) / "gold.jsonl")
     archived = json.loads((REPORTS / "metrics.json").read_text())
     models = json.loads((ROOT / "model_sources.json").read_text())
-    groups = ["未微调", "SFT 0%", "SFT 10%", "SFT 20%", "SFT 30%"]
+    groups = ["未微调", "SFT 0%", "SFT 10%", "SFT 20%", "SFT 30%", "SFT 50%"]
     if [(r["model"], r["group"]) for r in archived] != [(m, g) for m in models for g in groups]:
-        raise ValueError("Expected two models with five results each")
+        raise ValueError("Expected two models with six results each")
     markdown = (ROOT / "README.md").read_text()
     for row in archived:
         model, group = row["model"], row["group"]

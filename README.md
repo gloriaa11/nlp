@@ -1,10 +1,10 @@
 # 中文资料问答 SFT 与 DPO 交接
 
-本仓库提供两种 Qwen 模型的 8 份拒答比例实验 LoRA、2 份早期实验 LoRA、训练与评分代码，以及继续做 DPO 的加载和数据导出工具。基础模型请按 [model_sources.json](model_sources.json) 中的版本下载。
+本仓库提供两种 Qwen 模型的 10 份拒答比例实验 LoRA、2 份早期实验 LoRA、训练与评分代码，以及继续做 DPO 的加载和数据导出工具。基础模型请按 [model_sources.json](model_sources.json) 中的版本下载。
 
 ## 拒答比例实验
 
-每组固定 2000 道训练题，分别含 0、200、400、600 道拒答题。**未微调**使用原始发布权重。**SFT 0%** 使用 2000 道可回答题微调。两个模型共用 200 道验证题和 500 道测试题。
+每组固定 2000 道训练题，分别含 0、200、400、600、1000 道拒答题。**未微调**使用原始发布权重。**SFT 0%** 使用 2000 道可回答题微调。两个模型共用 200 道验证题和 500 道测试题。
 
 ### Qwen2.5-3B-Instruct
 
@@ -15,6 +15,7 @@
 | SFT 10% | 75.38% | 41.67% | 1.92% | 67.2% |
 | SFT 20% | 70.77% | 31.25% | 5.38% | 69.8% |
 | SFT 30% | 65.77% | 21.25% | 10.00% | 72.0% |
+| SFT 50% | 61.92% | 12.92% | 15.77% | 73.8% |
 
 ### Qwen3.5-4B
 
@@ -25,12 +26,13 @@
 | SFT 10% | 71.92% | 31.67% | 3.85% | 70.2% |
 | SFT 20% | 75.77% | 31.67% | 4.23% | 72.2% |
 | SFT 30% | 66.92% | 22.50% | 11.15% | 72.0% |
+| SFT 50% | 71.15% | 17.92% | 6.92% | 76.4% |
 
-答案正确率和过度拒答率以 260 道可回答题为分母。答案归一化后包含任一非空参考答案即判对。不可回答题作答率以 240 道不可回答题为分母。两个 0% 组在这 240 道题上均输出了非空答案，因此均为 100%。综合正确率为答对题数与正确拒答题数之和除以 500。未微调 Qwen2.5 有 12 条无效输出，综合评分计错，作答和拒答计数均不含这些输出。
+答案正确率和过度拒答率以 260 道可回答题为分母。答案归一化后包含任一非空参考答案即判对。不可回答题作答率以 240 道不可回答题为分母。两个 0% 组在这 240 道题上均输出了非空答案，因此均为 100%。综合正确率为答对题数与正确拒答题数之和除以 500。50% SFT 的 Qwen2.5 有 1 条无效输出。未微调 Qwen2.5 有 12 条无效输出，综合评分计错，作答和拒答计数均不含这些输出。
 
 [逐题预测及训练记录](reports/refusal_sft_2000/) · [完整指标](reports/refusal_sft_2000/metrics.json) · [数据与抽样记录](dataset/sft_refusal_rate_experiment_dataset/refusal_manifest.json)
 
-未微调组每个模型复用 477 道输入相同的历史预测，对改写的 23 道题重新生成，全部按新版标注评分。20% 训练集保留 10% 和 30% 组共有的 1600 题，再按种子 42 从两组各自独有的题中抽 200 题。仓库中的 50% 文件保留供参考，未用于本轮训练。
+未微调组每个模型复用 477 道输入相同的历史预测，对改写的 23 道题重新生成，全部按新版标注评分。20% 训练集保留 10% 和 30% 组共有的 1600 题，再按种子 42 从两组各自独有的题中抽 200 题。50% 组同样使用 2000 条数据，其中拒答 1000 条，沿用同一验证集与测试集。
 
 ### 下载和使用新 LoRA
 
@@ -47,10 +49,10 @@ python load_sft.py --adapter adapters/Qwen3.5-4B_20pct --base-model models/Qwen3
   --context '小明昨天抵达北京。' --question '小明抵达哪里？'
 ```
 
-| 基础模型 | 0% | 10% | 20% | 30% |
-|---|---|---|---|---|
-| Qwen2.5-3B-Instruct | [step 500](adapters/Qwen2.5-3B-Instruct_00pct/) | [step 500](adapters/Qwen2.5-3B-Instruct_10pct/) | [step 750](adapters/Qwen2.5-3B-Instruct_20pct/) | [step 500](adapters/Qwen2.5-3B-Instruct_30pct/) |
-| Qwen3.5-4B | [step 750](adapters/Qwen3.5-4B_00pct/) | [step 500](adapters/Qwen3.5-4B_10pct/) | [step 500](adapters/Qwen3.5-4B_20pct/) | [step 250](adapters/Qwen3.5-4B_30pct/) |
+| 基础模型 | 0% | 10% | 20% | 30% | 50% |
+|---|---|---|---|---|---|
+| Qwen2.5-3B-Instruct | [step 500](adapters/Qwen2.5-3B-Instruct_00pct/) | [step 500](adapters/Qwen2.5-3B-Instruct_10pct/) | [step 750](adapters/Qwen2.5-3B-Instruct_20pct/) | [step 500](adapters/Qwen2.5-3B-Instruct_30pct/) | [step 500](adapters/Qwen2.5-3B-Instruct_50pct/) |
+| Qwen3.5-4B | [step 750](adapters/Qwen3.5-4B_00pct/) | [step 500](adapters/Qwen3.5-4B_10pct/) | [step 500](adapters/Qwen3.5-4B_20pct/) | [step 250](adapters/Qwen3.5-4B_30pct/) | [step 750](adapters/Qwen3.5-4B_50pct/) |
 
 每个目录均含对应 tokenizer、聊天模板及固定基础模型版本。DPO 加载沿用第 5 节的 `load_sft_model`，替换 adapter 和基础模型路径即可。导出脚本按原目录名自动选择新训练集和验证集，请保留目录名。
 
@@ -69,7 +71,7 @@ python scripts/export_dpo_inputs.py --adapter adapters/Qwen3.5-4B_20pct \
   --split train --output dpo_data/qwen35_20pct_train.jsonl
 ```
 
-`--refusal-pct` 可选 0、10、20、30。训练从基础模型开始，每组 3 轮，共 750 步，单卡 batch 2，梯度累积 4 次，学习率 1e-4，LoRA rank 16，种子 42。每轮按验证集 `joint_accuracy` 选择最佳权重。该指标对可回答题要求文本和起点同时精确匹配，表中综合正确率使用 `decision_accuracy`。评估命令 `--eval-only` 加载上表中的交接权重。新训练结果保存在 `outputs/refusal_sft_2000/train/`，每次重跑可用 `--output-dir` 指定新目录。
+`--refusal-pct` 可选 0、10、20、30、50。训练从基础模型开始，每组 3 轮，共 750 步，单卡 batch 2，梯度累积 4 次，学习率 1e-4，LoRA rank 16，种子 42。每轮按验证集 `joint_accuracy` 选择最佳权重。该指标对可回答题要求文本和起点同时精确匹配，表中综合正确率使用 `decision_accuracy`。评估命令 `--eval-only` 加载上表中的交接权重。新训练结果保存在 `outputs/refusal_sft_2000/train/`，每次重跑可用 `--output-dir` 指定新目录。
 
 ## 1. 早期实验与通用工具
 
@@ -88,14 +90,14 @@ python scripts/export_dpo_inputs.py --adapter adapters/Qwen3.5-4B_20pct \
 ├── baseline/                    # 原解析、评分、SQuAD 转换函数和测试集 JSONL
 ├── dataset/                     # train / validation / test，含来源声明
 ├── adapters/
-│   ├── Qwen*_{00,10,20,30}pct/   # 拒答比例实验的 8 份权重
+│   ├── Qwen*_{00,10,20,30,50}pct/ # 拒答比例实验的 10 份权重
 │   ├── Qwen2.5-3B-Instruct_neutral_sft/
 │   └── Qwen3.5-4B_neutral_sft/
 ├── reports/                     # 参数、训练历史、最佳 checkpoint 信息、测试预测和评分
 └── scripts/
     ├── prepare_refusal_sft.py   # 复建 20% 组并检查数据
     ├── run_refusal_sft.py       # 新版单组训练、微调前后评估
-    ├── check_refusal_results.py # 复算两张表的 10 行指标
+    ├── check_refusal_results.py # 复算两张表的 12 行指标
     ├── download_models.py       # 下载训练时使用的基础模型版本
     ├── export_dpo_inputs.py     # 导出 prompt + chosen，rejected 由 DPO 同学构造
     ├── verify_package.py        # 纯标准库校验文件和真实 LFS 权重
@@ -116,7 +118,7 @@ python scripts/export_dpo_inputs.py --adapter adapters/Qwen3.5-4B_20pct \
 
 ## 2. 克隆和校验完整仓库
 
-安装 [Git LFS](https://git-lfs.com/) 后，按下面的命令下载全部 10 份权重并核对校验清单。按需下载部分目录时可跳过完整校验。
+安装 [Git LFS](https://git-lfs.com/) 后，按下面的命令下载全部 12 份权重并核对校验清单。按需下载部分目录时可跳过完整校验。
 
 ```bash
 git lfs install
